@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>body{margin:0;overflow:hidden;background:#000}</style>
+</head>
+<body>
+<script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script>
+<script>
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 0, 3);
+var renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 创建一个平面来测试纹理
+var geo = new THREE.PlaneGeometry(2, 1);
+var mat = new THREE.MeshPhongMaterial({color: 0xff0000, side: THREE.DoubleSide});
+var mesh = new THREE.Mesh(geo, mat);
+scene.add(mesh);
+
+var light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(1, 1, 1);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0x666666));
+
+// 加载美国国旗纹理
+var loader = new THREE.TextureLoader();
+loader.load('https://flagcdn.com/w80/us.png', function(texture) {
+  console.log('Texture loaded!', texture.image.width, 'x', texture.image.height);
+  texture.encoding = THREE.sRGBEncoding;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  mat.map = texture;
+  mat.color.set(0xffffff);
+  mat.needsUpdate = true;
+  console.log('Material updated, map=', !!mat.map, 'needsUpdate=', mat.needsUpdate);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
